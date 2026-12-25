@@ -2,6 +2,7 @@
 
 import { FormEvent, KeyboardEvent, useEffect, useState } from "react";
 import { CharacterCard } from "@/components/character-card";
+import { CharacterModal } from "@/components/character-modal";
 import { fetchCharacters, type Character } from "@/lib/characters";
 
 export function Catalog() {
@@ -10,6 +11,9 @@ export function Catalog() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
+  const [selectedCharacter, setSelectedCharacter] = useState<Character | null>(
+    null,
+  );
 
   useEffect(() => {
     let isCancelled = false;
@@ -23,11 +27,13 @@ export function Catalog() {
         if (!isCancelled) {
           setCharacters(results);
           setErrorMessage(null);
+          setSelectedCharacter(null);
         }
       } catch {
         if (!isCancelled) {
           setCharacters([]);
           setErrorMessage("Не вдалося завантажити персонажів.");
+          setSelectedCharacter(null);
         }
       } finally {
         if (!isCancelled) {
@@ -101,11 +107,20 @@ export function Catalog() {
         <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {characters.map((character, index) => (
             <li key={character.id} className="h-full">
-              <CharacterCard character={character} eagerImage={index < 4} />
+              <CharacterCard
+                character={character}
+                eagerImage={index < 4}
+                onSelect={setSelectedCharacter}
+              />
             </li>
           ))}
         </ul>
       )}
+
+      <CharacterModal
+        character={selectedCharacter}
+        onClose={() => setSelectedCharacter(null)}
+      />
     </div>
   );
 }

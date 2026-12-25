@@ -1,17 +1,33 @@
 import Image from "next/image";
+import type { KeyboardEvent } from "react";
 import type { Character } from "@/lib/characters";
 
 type CharacterCardProps = {
   character: Character;
   eagerImage?: boolean;
+  onSelect: (character: Character) => void;
 };
 
 export function CharacterCard({
   character,
   eagerImage = false,
+  onSelect,
 }: CharacterCardProps) {
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onSelect(character);
+    }
+  }
+
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
+    <article
+      role="button"
+      tabIndex={0}
+      onClick={() => onSelect(character)}
+      onKeyDown={handleKeyDown}
+      className="flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950"
+    >
       <div className="relative aspect-square w-full shrink-0">
         <Image
           src={character.image}
